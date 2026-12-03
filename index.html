@@ -100,6 +100,79 @@ details.test{background:var(--sun-soft);border-radius:18px;padding:12px 14px}
 details.test summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
 .test .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== АНІМАЦІЇ ===== */
+/* Вимикаємо системне "пружинення" сторінки, щоб працював наш pull-to-refresh */
+html,body{overscroll-behavior-y:contain}
+nav.tabs{z-index:10}
+
+/* --- Pull-to-refresh: зона над контентом, де з'являється журавель і підпис --- */
+.ptr-zone{position:relative;height:0}
+.ptr{position:absolute;left:0;right:0;top:0;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;pointer-events:none;transition:height .55s cubic-bezier(.34,1.45,.64,1)}
+.ptr.dragging{transition:none}
+.ptr img{width:58px;border-radius:16px;box-shadow:0 4px 12px rgba(17,20,24,.25);margin-bottom:4px;transition:transform .55s cubic-bezier(.34,1.45,.64,1)}
+.ptr.dragging img{transition:none}
+.ptr.home img{display:none}
+.ptr .lbl{font-size:13px;font-weight:800;color:var(--muted)}
+#view{transition:transform .55s cubic-bezier(.34,1.45,.64,1)}
+#view.dragging{transition:none}
+
+/* --- Великий журавель на головній: обгортка-кнопка, яку рухаємо при оновленні.
+   Він не вилітає за межі сцени (у картинки чорний фон), а "відлітає вглиб": меншає і піднімається --- */
+.hero-wrap{position:relative;z-index:1;display:flex;justify-content:center;width:100%;background:none;border:0;padding:0;margin:0;cursor:pointer;transition:transform .55s cubic-bezier(.34,1.45,.64,1);-webkit-tap-highlight-color:transparent}
+.hero-wrap.dragging{transition:none}
+/* тінь під журавлем: меншає, коли він злітає */
+.shadow{position:relative;width:46%;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(closest-side,rgba(43,168,224,.45),transparent);transition:transform .55s,opacity .55s}
+.shadow.dragging{transition:none}
+/* зависання в повітрі: швидке "махання крилами" */
+.flap{animation:flap .42s ease-in-out infinite}
+@keyframes flap{0%,100%{transform:translateY(0) scaleY(1) rotate(-3deg)}50%{transform:translateY(-7px) scaleY(.9) rotate(3deg)}}
+/* приземлення: легке "присідання" */
+.touchdown{animation:touchdown .45s ease-out}
+@keyframes touchdown{0%{transform:scale(1.08,.88)}45%{transform:scale(.95,1.06)}100%{transform:none}}
+/* поява при старті: прилітає з правого верхнього кута */
+.enter{animation:enter 1.1s cubic-bezier(.22,1.2,.36,1)}
+@keyframes enter{0%{transform:translate(150px,-140px) rotate(20deg) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
+/* тап по журавлю: мертва петля */
+.loop{animation:loop 1s cubic-bezier(.45,0,.3,1)}
+@keyframes loop{0%{transform:none}25%{transform:translateY(-34px) rotate(-25deg)}70%{transform:translateY(-34px) rotate(-385deg)}100%{transform:rotate(-360deg)}}
+
+/* --- Хмаринка-репліка після тапу --- */
+.bubble{position:absolute;z-index:4;top:56px;left:12px;max-width:58%;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:8px 12px;border-radius:16px 16px 16px 4px;animation:bubble 2.4s ease forwards}
+@keyframes bubble{0%{opacity:0;transform:scale(.6) translateY(10px)}12%{opacity:1;transform:scale(1.05)}20%{transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+
+/* --- Думка про їжу, коли журавель голодний/сумний --- */
+.think{position:absolute;z-index:4;top:22%;right:16%;font-size:30px;width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;opacity:0;animation:think 4.5s ease-in-out 1s infinite}
+.think::after{content:'';position:absolute;left:-4px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:#fff}
+@keyframes think{0%{opacity:0;transform:scale(.4) translateY(14px)}12%,55%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(-16px) scale(.9)}}
+
+/* --- Модалка "Нагодовано": їжа летить у дзьоб --- */
+.feedbox{position:relative;background:#000;border-radius:20px;padding:10px;overflow:hidden}
+.feedbox img{width:70%;display:block;margin:0 auto}
+.feedbox img.joy{animation-delay:.75s}
+.food{position:absolute;left:50%;bottom:-40px;font-size:44px;margin-left:-22px;animation:food .8s cubic-bezier(.3,.7,.4,1) forwards}
+@keyframes food{0%{transform:translateY(0) scale(1.3) rotate(-20deg)}70%{opacity:1}100%{transform:translateY(-150px) scale(.2) rotate(20deg);opacity:0}}
+.pop{animation:pop .5s cubic-bezier(.34,1.8,.64,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+
+/* --- Конфеті з кольорового паперу (орігамі) --- */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));}}
+
+/* --- Печатка "Wykorzystana" на нагороді --- */
+.reward{position:relative}
+.stamp{position:absolute;top:50%;left:50%;z-index:2;padding:6px 14px;border:4px solid var(--ok);border-radius:10px;color:var(--ok);background:rgba(255,255,255,.92);font-family:'Lilita One',sans-serif;font-size:24px;letter-spacing:1px;animation:stamp .45s cubic-bezier(.3,1.6,.6,1) forwards}
+@keyframes stamp{0%{transform:translate(-50%,-50%) scale(3) rotate(-12deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(-12deg);opacity:1}}
+
+/* --- Тост "Zaktualizowano" --- */
+.toast{position:fixed;left:50%;top:70px;z-index:25;background:var(--ink);color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:999px;animation:toast 2s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-20px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+
+/* Повага до налаштування "менше руху" на телефоні */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -108,6 +181,9 @@ details.test summary{font-weight:800;cursor:pointer;min-height:32px;display:flex
     <div class="brand">RYŻ <span>I</span> RYBA</div>
     <span class="badge-test">WERSJA TESTOWA</span>
   </header>
+
+  <!-- зона pull-to-refresh: тут з'являється журавель, коли тягнеш екран вниз -->
+  <div class="ptr-zone"><div class="ptr" id="ptr" aria-hidden="true"><img id="ptrImg" alt=""><span class="lbl" id="ptrLbl"></span></div></div>
 
   <main id="view" aria-live="polite"></main>
 
@@ -173,6 +249,21 @@ var ACH = [
 ];
 var DAY = 86400000;
 
+/* ---------- Дані для анімацій ---------- */
+// Емодзі страви для кожної категорії (летить у дзьоб, з'являється в "думці")
+var FOOD = {ramen:'🍜', sushi:'🍣', wok:'🥡', starter:'🥟', salad:'🥗'};
+// Репліки журавля після тапу — залежать від настрою
+var PHRASES = {
+  happy:  ['Lecę, gdzie zechcesz!', 'Mniam, to był dobry obiad!', 'Gotowy do lotu!'],
+  hungry: ['Burczy mi w brzuszku…', 'Może sushi?', 'Czuję zapach ramenu…'],
+  sad:    ['Tęskniłem…', 'Nakarmisz mnie?', 'Zimno w gnieździe…'],
+  'new':  ['Cześć! Czekam na pierwsze zamówienie', 'Zamów coś, a polecę!']
+};
+var entered = false;      // чи вже показали анімацію прильоту
+var busy = false;         // чи йде зараз оновлення (щоб не запускати двічі)
+// Улюблена категорія = найчастіше замовлювана (за замовчуванням ramen)
+function favCat(){ var best = 'ramen', n = 0; for (var k in S.cats) if (S.cats[k] > n) { n = S.cats[k]; best = k; } return best; }
+
 /* ---------- State + storage ---------- */
 function fresh(){ return {v:1, name:'', xp:0, orders:0, lastFed:null, used:[], cats:{}, night:0, comeback:0, ach:{}, rewards:[], shift:0, seenRew:0}; }
 var S = fresh();
@@ -229,13 +320,17 @@ function renderHome(){
     '<div><h2>'+hello+'</h2><div class="muted">'+esc(hint)+'</div></div>' +
     '<div class="stage">' + stars() +
       '<span class="mood '+m.k+'">'+m.t+'</span>' +
-      '<img id="hero" class="'+pose+'" src="'+HERO+'" alt="'+esc(petName())+' — origami-kurier Ryż i Ryba, nastrój: '+m.t+'">' +
+      (m.k==='hungry' || m.k==='sad' ? '<span class="think" aria-hidden="true">'+FOOD[favCat()]+'</span>' : '') +
+      '<button type="button" class="hero-wrap'+(entered?'':' enter')+'" id="heroWrap" data-act="pet" aria-label="Pogłaszcz kuriera">' +
+        '<img id="hero" class="'+pose+'" src="'+HERO+'" alt="'+esc(petName())+' — origami-kurier Ryż i Ryba, nastrój: '+m.t+'">' +
+      '</button>' +
+      '<div class="shadow" id="heroShadow"></div>' +
       '<div class="name">'+esc(petName())+'</div>' +
       '<div class="lvl">Poziom '+lv.lvl+' · '+lv.title+'</div>' +
     '</div>' +
     '<div class="card bars">' +
-      '<div><div class="bar-label"><span>Sytość</span><span>'+(f===null?'—':f+'%')+'</span></div><div class="bar"><div style="width:'+(f===null?0:f)+'%;background:'+(m.k==='sad'?'#B3261E':m.k==='hungry'?'#E08A00':'#1E7A4F')+'"></div></div></div>' +
-      '<div><div class="bar-label"><span>'+(nx?'Do poz. '+nx.lvl:'Maks. poziom')+'</span><span>'+S.xp+(nx?' / '+nx.xp:'')+' XP</span></div><div class="bar"><div style="width:'+xpPct+'%;background:#2BA8E0"></div></div></div>' +
+      '<div><div class="bar-label"><span>Sytość</span><span>'+(f===null?'—':f+'%')+'</span></div><div class="bar"><div data-w="'+(f===null?0:f)+'" style="width:0;background:'+(m.k==='sad'?'#B3261E':m.k==='hungry'?'#E08A00':'#1E7A4F')+'"></div></div></div>' +
+      '<div><div class="bar-label"><span>'+(nx?'Do poz. '+nx.lvl:'Maks. poziom')+'</span><span>'+S.xp+(nx?' / '+nx.xp:'')+' XP</span></div><div class="bar"><div data-w="'+xpPct+'" style="width:0;background:#2BA8E0"></div></div></div>' +
     '</div>' +
     (nx && LEVEL_REWARDS[nx.lvl] ? '<div class="msg info">Na poziomie '+nx.lvl+': '+esc(LEVEL_REWARDS[nx.lvl].title)+' — jeszcze '+Math.ceil((nx.xp-S.xp)/XP_PER_ORDER)+' zamów.</div>' : '') +
     '<button type="button" class="btn btn-primary" data-go="code">Nakarm: wpisz kod z zamówienia</button>' +
@@ -245,6 +340,16 @@ function renderHome(){
       '<div class="stat"><b>'+activeRewards().length+'</b><span>nagród</span></div>' +
     '</div>' +
     testPanel();
+  entered = true;   // анімація прильоту — лише при першому показі
+  growBars();
+}
+
+/* Шкали заповнюються від 0 до потрібного значення (плавно, через CSS transition) */
+function growBars(){
+  var bars = view.querySelectorAll('.bar>div[data-w]');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    bars.forEach(function(b){ b.style.width = b.getAttribute('data-w') + '%'; });
+  }); });
 }
 
 function testPanel(){
@@ -253,6 +358,7 @@ function testPanel(){
     '<div class="row">' +
       '<button type="button" class="btn btn-ghost btn-small" data-act="skip3">Przewiń czas +3 dni</button>' +
       '<button type="button" class="btn btn-ghost btn-small" data-act="rename">Zmień imię</button>' +
+      '<button type="button" class="btn btn-ghost btn-small" data-act="refresh">Odśwież (bez przeciągania)</button>' +
       '<button type="button" class="btn btn-ghost btn-small" data-act="reset">Zacznij od nowa</button>' +
     '</div></details>';
 }
@@ -341,17 +447,63 @@ function feed(rawCode, cat){
     }
   });
   save(); haptic('ok');
-  showFed(news);
+  showFed(news, cat);
 }
 
-function showFed(news){
+function showFed(news, cat){
   var m = document.getElementById('modal');
-  m.innerHTML = '<div style="background:#000;border-radius:20px;padding:10px"><img class="joy" src="'+HERO+'" alt="" style="width:70%;display:block;margin:0 auto"></div>' +
+  // Страва вилітає знизу в дзьоб, потім журавель підстрибує від радості (joy із затримкою)
+  m.innerHTML = '<div class="feedbox"><img class="joy" src="'+HERO+'" alt=""><span class="food" aria-hidden="true">'+(FOOD[cat]||'🍱')+'</span></div>' +
     '<div id="ovTitle" style="font-family:\'Lilita One\',sans-serif;font-size:26px">Mniam! '+esc(petName())+' najedzony</div>' +
-    '<div class="big">+'+XP_PER_ORDER+' XP</div>' +
+    '<div class="big pop" id="xpCount">+0 XP</div>' +
     (news.length ? '<ul>'+news.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul>' : '') +
     '<button type="button" class="btn btn-primary" data-close="home">Super!</button>';
   openOverlay();
+  countUp(document.getElementById('xpCount'), XP_PER_ORDER, 900);
+  if (news.length) setTimeout(confetti, 700);   // новий рівень / значок / нагорода → конфеті
+}
+
+/* Лічильник XP: 0 → 100 за ~0.9 с */
+function countUp(el, to, ms){
+  var t0 = null;
+  function step(t){ if (!t0) t0 = t; var k = Math.min(1, (t - t0) / ms); el.textContent = '+' + Math.round(to * k) + ' XP'; if (k < 1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+
+/* Конфеті з паперових квадратиків у кольорах бренду */
+function confetti(){
+  var box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden','true');
+  var colors = ['#F5C400','#2BA8E0','#FFFFFF','#0B6A98','#FFF4C2'];
+  for (var i = 0; i < 36; i++) {
+    var p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.6 + Math.random()*1.4) + 's';
+    p.style.animationDelay = (Math.random()*0.4) + 's';
+    p.style.setProperty('--dx', (Math.random()*160 - 80) + 'px');
+    p.style.setProperty('--r', (Math.random()*720 - 360) + 'deg');
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 3600);
+}
+
+/* Короткий тост унизу екрана */
+function toast(text){
+  var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); t.textContent = text;
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2100);
+}
+
+/* Тап по журавлю: мертва петля + репліка в хмаринці */
+function petCrane(wrap){
+  if (busy || wrap.classList.contains('loop')) return;
+  haptic();
+  wrap.classList.remove('enter'); wrap.classList.add('loop');
+  wrap.addEventListener('animationend', function h(){ wrap.classList.remove('loop'); wrap.removeEventListener('animationend', h); });
+  var stage = wrap.parentNode, old = stage.querySelector('.bubble'); if (old) old.remove();
+  var list = PHRASES[mood().k], b = document.createElement('div');
+  b.className = 'bubble'; b.textContent = list[Math.floor(Math.random()*list.length)];
+  stage.appendChild(b); setTimeout(function(){ b.remove(); }, 2500);
 }
 
 function askName(first){
@@ -378,13 +530,101 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-tab')) { tab = t.getAttribute('data-tab'); codeMsg = null; haptic(); render(); return; }
   if (t.hasAttribute('data-go')) { tab = t.getAttribute('data-go'); render(); return; }
   if (t.hasAttribute('data-close')) { closeOverlay(); tab = t.getAttribute('data-close'); render(); return; }
-  if (t.hasAttribute('data-use')) { var id = t.getAttribute('data-use'); S.rewards.forEach(function(r){ if (r.id===id) r.used = true; }); save(); haptic(); renderRew(); return; }
+  if (t.hasAttribute('data-use')) {
+    // Спершу "ляскає" печатка WYKORZYSTANA, і лише потім картка стає використаною
+    var id = t.getAttribute('data-use'), card = t.closest('.reward');
+    t.disabled = true; haptic('ok');
+    var st = document.createElement('div'); st.className = 'stamp'; st.textContent = 'WYKORZYSTANA'; card.appendChild(st);
+    setTimeout(function(){ S.rewards.forEach(function(r){ if (r.id===id) r.used = true; }); save(); renderRew(); }, 900);
+    return;
+  }
   var act = t.getAttribute('data-act');
+  if (act==='pet') { petCrane(t); return; }
+  if (act==='refresh') { if (!busy) { window.scrollTo(0,0); doRefresh(); } return; }
   if (act==='gencode') { var c; do { c = 'RR-' + String(Math.floor(1000+Math.random()*9000)); } while (S.used.indexOf(c)!==-1); document.getElementById('codeInput').value = c; return; }
   if (act==='skip3') { S.shift += 3*DAY; save(); render(); return; }
   if (act==='rename') { askName(false); return; }
   if (act==='reset') { var keep = S.name; S = fresh(); S.name = keep; save(); render(); return; }
 });
+
+/* ---------- Pull-to-refresh: журавель злітає, зависає, повертається ---------- */
+var TH = 70;     // скільки пікселів треба потягнути, щоб запустити оновлення
+var MAX = 130;   // максимальне відтягування
+var ptrEl = document.getElementById('ptr'), ptrImg = document.getElementById('ptrImg'), ptrLbl = document.getElementById('ptrLbl');
+ptrImg.src = HERO;
+// У Telegram свайп вниз згортає Mini App — вимикаємо це, щоб жест належав нам (Bot API 7.7+)
+try { if (inTelegram && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch(e){}
+
+// Малює стан "потягнуто на p пікселів". dragging=true — без плавності (палець веде)
+function setPull(p, dragging){
+  var wrap = document.getElementById('heroWrap'), shadow = document.getElementById('heroShadow');
+  [view, ptrEl, wrap, shadow].forEach(function(el){ if (el) el.classList.toggle('dragging', dragging); });
+  view.style.transform = p ? 'translateY('+p+'px)' : '';
+  ptrEl.style.height = p + 'px';
+  ptrEl.classList.toggle('home', !!wrap);
+  if (wrap) {
+    // Головна: великий журавель "відлітає вглиб" — меншає, трохи піднімається і нахиляється
+    wrap.style.transform = p ? 'translateY('+(-p*0.45)+'px) scale('+(1 - p/270)+') rotate('+(-p/9)+'deg)' : '';
+    if (shadow) { shadow.style.transform = 'scale('+(1 - p/170)+')'; shadow.style.opacity = String(1 - p/200); }
+  } else {
+    // Інші вкладки: маленький журавель спускається згори в зону над контентом
+    ptrImg.style.transform = 'translateY('+(p - TH)+'px) rotate('+(p/4 - 15)+'deg)';
+  }
+  if (!busy) ptrLbl.textContent = p >= TH ? 'Puść — kurier poleci po nowości' : 'Pociągnij, aby odświeżyć';
+}
+
+// Запуск оновлення: журавель зависає й махає крилами, поки вантажимо дані
+function doRefresh(){
+  busy = true; haptic();
+  var t0 = Date.now();
+  ptrLbl.textContent = petName() + ' sprawdza nowości…';
+  setPull(TH, false);
+  var hero = document.getElementById('hero');
+  (hero || ptrImg).classList.add('flap');
+  load(function(saved){
+    if (saved) S = saved;
+    // мінімум 1.5 с у повітрі, щоб анімацію було видно навіть при миттєвому оновленні
+    setTimeout(land, Math.max(0, 1500 - (Date.now() - t0)));
+  });
+}
+
+// Приземлення: все повертається на місце з легким "пружинням"
+function land(){
+  ptrLbl.textContent = 'Gotowe!';
+  var hero = document.getElementById('hero'); if (hero) hero.classList.remove('flap');
+  ptrImg.classList.remove('flap');
+  setPull(0, false);
+  setTimeout(function(){
+    render();   // перемальовуємо екран уже з оновленими даними
+    var w = document.getElementById('heroWrap');
+    if (w) { w.classList.add('touchdown'); setTimeout(function(){ w.classList.remove('touchdown'); }, 500); }
+    haptic('ok'); toast('Zaktualizowano ✓');
+    busy = false;
+  }, 560);
+}
+
+// Жести пальцем
+var y0 = null, pull = 0;
+document.addEventListener('touchstart', function(e){
+  if (busy || !document.getElementById('overlay').hidden || window.scrollY > 0 || e.touches.length !== 1) { y0 = null; return; }
+  y0 = e.touches[0].clientY; pull = 0;
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if (y0 === null) return;
+  var dy = e.touches[0].clientY - y0;
+  if (dy <= 0 && pull === 0) { y0 = null; return; }   // це звичайний скрол вгору — не заважаємо
+  e.preventDefault();                                 // інакше браузер теж почне свій скрол/оновлення
+  var p = Math.max(0, Math.min(MAX, dy * 0.5));       // 0.5 — "опір", щоб тягнулося туго
+  if (pull < TH && p >= TH) haptic();                 // відчутний клік на порозі
+  pull = p; setPull(p, true);
+}, {passive:false});
+function endPull(){
+  if (y0 === null) return; y0 = null;
+  if (pull >= TH) doRefresh(); else if (pull > 0) setPull(0, false);
+  pull = 0;
+}
+document.addEventListener('touchend', endPull);
+document.addEventListener('touchcancel', endPull);
 
 /* ---------- Start ---------- */
 load(function(saved){
